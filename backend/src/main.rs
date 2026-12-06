@@ -247,15 +247,17 @@ fn main() {
     let out_dir = Path::new("public/api");
     fs::create_dir_all(out_dir).expect("failed to create public/api");
     let mut projects = Vec::new();
-    let entries = fs::read_dir(content_dir).expect("failed to read frontend/content/projects");
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.extension().and_then(|e| e.to_str()) == Some("md") {
-            match parse_project(&path) {
-                Ok(p) => projects.push(p),
-                Err(err) => {
-                    eprintln!("error parsing {}: {}", path.display(), err);
-                    std::process::exit(1);
+    if content_dir.exists() {
+        let entries = fs::read_dir(content_dir).expect("failed to read frontend/content/projects");
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) == Some("md") {
+                match parse_project(&path) {
+                    Ok(p) => projects.push(p),
+                    Err(err) => {
+                        eprintln!("error parsing {}: {}", path.display(), err);
+                        std::process::exit(1);
+                    }
                 }
             }
         }
