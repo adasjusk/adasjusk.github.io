@@ -9,6 +9,36 @@
 
 ## Projects & Suites
 
+- [OrangStudio](https://adasjusk.is-a.dev/projects/orangstudio): Independent Lithuanian software studio building free, zero-telemetry desktop, web, and Android apps. (Software Suite)
+  - [OrangCalc](https://github.com/OrangLT/OrangCalc) [C#]: Advanced cross-platform calculator built in C# for Linux and Windows.
+  - [OrangBooster](https://github.com/Orang-Studio/OrangBooster) [PowerShell / C#]: Windows 11 debloater and performance optimizer distributed via CLI.
+  - [OrangChat](https://github.com/Orang-Studio/OrangChat) [TypeScript / Rust]: End-to-end encrypted communication platform with channels, voice, and video.
+  - [OrangSign](https://github.com/Orang-Studio/OrangSign) [Rust]: Executable certificate signing utility written in Rust.
+  - [OrangMove](https://github.com/Orang-Studio/OrangMove) [TypeScript / Rust]: Fast desktop file-moving utility built with TypeScript and Rust.
+  - [OrangTask](https://github.com/Orang-Studio/OrangTask) [Kotlin / TypeScript]: Self-hosted task manager with web & Android apps and real-time sync.
+  - [OrangWallpapers](https://github.com/OrangLT/OrangWallpapers) [C#]: Free, lightweight Windows desktop wallpaper and customization manager.
+  - [OrangMSS](https://github.com/OrangLT/OrangMSS) [C#]: Clean Windows utility to install or uninstall Microsoft Store.
+  - [OrangMate](https://github.com/OrangLT/OrangMate) [TypeScript]: Lightweight chess game analysis application built in TypeScript.
+  - [InstaDownload](https://github.com/Orang-Studio/InstaDownload) [Kotlin]: Native Android Instagram downloader with zero ads or paywalls.
+- [SCP:SL LabApi Plugin Suite](https://adasjusk.is-a.dev/projects/scp-sl-plugins): Modular C# server-side plugins engineered on LabApi for automated facility announcements, item rules, late-spawn fairness, and round automation. (SCP:SL / C#)
+  - [Announcer](https://github.com/adasjusk/Announcer) [C#]: Scans active facility roles and triggers structured C.A.S.S.I.E. audio announcements.
+  - [ItemManager](https://github.com/adasjusk/ItemManager) [C#]: Granular server-side item configuration, filtering, and inventory rules for SCP:SL.
+  - [LateSpawn](https://github.com/adasjusk/LateSpawn) [C#]: Fair grace-window spawning for players joining shortly after round initialization.
+  - [AutoTFF](https://github.com/adasjusk/AutoTFF) [C#]: Automatically toggles friendly fire on round end and resets it cleanly on round start.
+  - [FunnyPils](https://github.com/adasjusk/FunnyPils) [C#]: Extensible SCP-500 effect system inspired by Chaos Theory custom item mechanics.
+  - [IOPRestart](https://github.com/adasjusk/IOPRestart) [C#]: InternalOpenPluginRestart utility ensuring deterministic server restarts under load.
+- [Minecraft Plugin Suite](https://adasjusk.is-a.dev/projects/minecraft-plugins): High-efficiency Java plugins built for Bukkit-based servers and multiple loader types, covering dynamic MOTDs, entity cleanup, player recovery, and voice integration. (Minecraft / Java)
+  - [RMotd](https://github.com/adasjusk/RMotd) [Java]: Flexible Message of the Day customization with clean formatting for server status lists.
+  - [ClearDrops](https://github.com/adasjusk/ClearDrops) [Java]: Radius-targeted ground item cleanup with configurable item exclusion lists to protect TPS.
+  - [Stuck](https://github.com/adasjusk/Stuck) [Java]: Safe-coordinate `/stuck` teleportation workflow to rescue players from terrain locks.
+  - [KillC](https://github.com/adasjusk/KillC) [Java]: Lightweight `/kill` command utility with minimal overhead and clean permission checks.
+  - [pv-reminder](https://github.com/adasjusk/pv-reminder) [Java]: Detects missing Plasmo Voice clients on join and prompts players with setup guidance.
+- [Self-Hosted Server Infrastructure](https://adasjusk.is-a.dev/projects/server-infrastructure): Linux-hosted multiplayer infrastructure powering mc.oranges.lt and scp.oranges.lt:7778, backed by live status monitoring, wikis, and automated deployments. (Infrastructure)
+  - [Orange MC (mc.oranges.lt)](https://oranges.lt/minecraft) [Minecraft Java]: Long-running anarchy Minecraft world with zero resets and custom Java server tooling.
+  - [Orange SCP:SL (scp.oranges.lt:7778)](https://wiki.oranges.lt/scp) [LabApi]: Community SCP: Secret Laboratory servers powered by custom C# LabApi plugins.
+  - [Service Status Portal](https://oranges.lt/status.html) [Monitoring]: Real-time availability dashboard tracking every Orange server and web service.
+- [CS2Votes](https://adasjusk.is-a.dev/projects/cs2votes): Automated end-of-match workshop map voting plugin for Counter-Strike 2 servers, written in C# for seamless rotation management. (Server Plugin / C#)
+  - [CS2Votes Repository](https://github.com/adasjusk/CS2Votes) [C#]: Source code and configuration guide for automated CS2 workshop map voting.
 
 ## Servers
 
