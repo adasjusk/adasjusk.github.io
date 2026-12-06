@@ -1,0 +1,7 @@
+[package]
+name = "portfolio-backend"
+version = "1.0.0"
+edition = "2024"
+[profile.release]
+opt-level = 2
+lto = false

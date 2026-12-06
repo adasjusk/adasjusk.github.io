@@ -1,0 +1,169 @@
+---
+import { getCollection } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import { SITE } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const items = [
+  { group: 'Navigation', label: 'Home', hint: '/', action: 'route', value: '/' },
+  { group: 'Navigation', label: 'Projects & Plugins', hint: '/projects', action: 'route', value: '/projects' },
+  { group: 'Rust API', label: 'llms.txt', hint: '/llms.txt', action: 'external', value: '/llms.txt' },
+  { group: 'Rust API', label: 'Projects JSON Feed', hint: '/api/projects.json', action: 'external', value: '/api/projects.json' },
+  { group: 'Rust API', label: 'Stats JSON Feed', hint: '/api/stats.json', action: 'external', value: '/api/stats.json' },
+  ...projects.map((p) => ({ group: 'Projects', label: p.data.title, hint: p.data.categoryLabel, action: 'route', value: `/projects/${p.id}` })),
+  { group: 'Quick Actions', label: 'Toggle Dark / Light Theme', hint: 'Theme', action: 'theme', value: 'toggle' },
+  { group: 'Quick Actions', label: `Copy Email (${SITE.email})`, hint: 'Clipboard', action: 'copy', value: SITE.email },
+  { group: 'Quick Actions', label: 'Copy Minecraft Server IP (mc.oranges.lt)', hint: 'Clipboard', action: 'copy', value: 'mc.oranges.lt' },
+  { group: 'Quick Actions', label: 'Copy SCP:SL Server IP (scp.oranges.lt:7778)', hint: 'Clipboard', action: 'copy', value: 'scp.oranges.lt:7778' },
+  ...SITE.socials.map((s) => ({ group: 'Links', label: s.name, hint: s.handle, action: 'external', value: s.url }))
+];
+---
+
+<div id="cmd-palette" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/65 px-3 pt-[6vh] backdrop-blur-sm sm:px-4 sm:pt-[14vh]" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="spotlight-card w-full max-w-lg overflow-hidden rounded-[14px] shadow-2xl">
+    <div class="flex items-center gap-2.5 border-b border-[var(--hair)] px-3.5 py-3 sm:px-4">
+      <Icon name="ph:magnifying-glass" class="h-4 w-4 shrink-0 text-[var(--fg-faint)]" />
+      <input id="cmd-input" type="text" placeholder="Search pages, plugins, or actions..." autocomplete="off" class="w-full min-w-0 bg-transparent text-base text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none sm:text-sm" />
+      <button type="button" id="cmd-close-btn" class="rounded border border-[var(--hair-strong)] bg-[var(--bg-2)] px-2 py-0.5 font-mono-tech text-[10px] text-[var(--fg-faint)] cursor-pointer" aria-label="Close command palette">ESC</button>
+    </div>
+    <div id="cmd-list" class="max-h-[62dvh] overflow-y-auto p-2 sm:max-h-80">
+      {items.map((item, idx) => (
+        <button type="button" class="cmd-item flex min-h-[42px] w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-left text-sm text-[var(--fg-muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--fg)] cursor-pointer" data-idx={idx} data-label={item.label.toLowerCase()} data-group={item.group.toLowerCase()} data-action={item.action} data-value={item.value}>
+          <span class="flex min-w-0 items-center gap-2 truncate">
+            <span class="hidden shrink-0 font-mono-tech text-[10px] uppercase tracking-wider text-[var(--fg-faint)] sm:inline">{item.group}</span>
+            <span class="truncate text-[var(--fg)]">{item.label}</span>
+          </span>
+          <span class="shrink-0 font-mono-tech text-[11px] text-[var(--fg-faint)]">{item.hint}</span>
+        </button>
+      ))}
+      <p id="cmd-empty" class="hidden px-3 py-6 text-center text-xs text-[var(--fg-faint)]">No matching commands or projects.</p>
+    </div>
+    <div class="flex items-center justify-between border-t border-[var(--hair)] px-3.5 py-2 font-mono-tech text-[11px] text-[var(--fg-faint)] sm:px-4">
+      <span class="hidden sm:inline">Up/Down navigate | Enter select</span>
+      <span class="sm:hidden">Tap item to open</span>
+      <span id="cmd-status">Astro + Rust</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  function isSafeExternalUrl(raw: string): boolean {
+    if (raw.startsWith('/') && !raw.startsWith('//')) return true;
+    try { return new URL(raw).protocol === 'https:'; } catch { return false; }
+  }
+
+  function setupCommandPalette() {
+    const modal = document.getElementById('cmd-palette');
+    const input = document.getElementById('cmd-input');
+    const empty = document.getElementById('cmd-empty');
+    const status = document.getElementById('cmd-status');
+    const closeBtn = document.getElementById('cmd-close-btn');
+    const openBtns = document.querySelectorAll<HTMLElement>('[data-open-cmd]');
+    if (!modal || !(input instanceof HTMLInputElement)) return;
+    const allButtons = Array.from(modal.querySelectorAll<HTMLButtonElement>('.cmd-item'));
+    let activeIndex = 0;
+    const getVisible = () => allButtons.filter((b) => !b.classList.contains('hidden'));
+    const highlight = () => {
+      const visible = getVisible();
+      if (activeIndex >= visible.length) activeIndex = 0;
+      if (activeIndex < 0) activeIndex = Math.max(0, visible.length - 1);
+      allButtons.forEach((b) => b.classList.remove('bg-[var(--raised)]', 'text-[var(--fg)]'));
+      const current = visible[activeIndex];
+      if (current) {
+        current.classList.add('bg-[var(--raised)]', 'text-[var(--fg)]');
+        current.scrollIntoView({ block: 'nearest' });
+      }
+    };
+
+    const filter = () => {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      allButtons.forEach((btn) => {
+        const match = !q || (btn.dataset.label || '').includes(q) || (btn.dataset.group || '').includes(q) || (btn.dataset.value || '').toLowerCase().includes(q);
+        btn.classList.toggle('hidden', !match);
+        if (match) shown++;
+      });
+      empty?.classList.toggle('hidden', shown > 0);
+      activeIndex = 0;
+      highlight();
+    };
+
+    const open = () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.value = '';
+      filter();
+      setTimeout(() => input.focus(), 10);
+    };
+
+    const close = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    const runAction = async (btn: HTMLButtonElement) => {
+      const action = btn.dataset.action;
+      const value = btn.dataset.value || '';
+      if (action === 'route') {
+        close();
+        if (value.startsWith('/') && !value.startsWith('//')) navigate(value);
+      } else if (action === 'external') {
+        close();
+        if (isSafeExternalUrl(value)) window.open(value, '_blank', 'noopener,noreferrer');
+      } else if (action === 'theme') {
+        window.__toggleSiteTheme?.();
+        close();
+      } else if (action === 'copy') {
+        try {
+          await navigator.clipboard.writeText(value);
+          if (status) status.textContent = `Copied: ${value}`;
+          setTimeout(() => {
+            if (status) status.textContent = 'Astro + Rust';
+            close();
+          }, 550);
+        } catch {
+          close();
+        }
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) open();
+        else close();
+        return;
+      }
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex++;
+        highlight();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex--;
+        highlight();
+      } else if (e.key === 'Enter') {
+        const target = getVisible()[activeIndex];
+        if (target) {
+          e.preventDefault();
+          runAction(target);
+        }
+      }
+    };
+    input.oninput = filter;
+    allButtons.forEach((btn) => { btn.onclick = () => runAction(btn); });
+    openBtns.forEach((btn) => { btn.onclick = open; });
+    if (closeBtn) closeBtn.onclick = close;
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+    if (window.__cmdKeyHandler) window.removeEventListener('keydown', window.__cmdKeyHandler);
+    window.__cmdKeyHandler = onKeyDown;
+    window.addEventListener('keydown', onKeyDown);
+  }
+  document.addEventListener('astro:page-load', setupCommandPalette);
+</script>

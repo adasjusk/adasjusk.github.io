@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/base",
+  "include": [".astro/types.d.ts", "frontend/**/*", "astro.config.mjs", "eslint.config.mjs"],
+  "exclude": ["dist", "node_modules"]
+}

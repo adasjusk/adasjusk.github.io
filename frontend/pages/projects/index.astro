@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DitherCanvas from '../../components/DitherCanvas.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'software', label: 'Software' },
+  { key: 'scp', label: 'SCP:SL / C#' },
+  { key: 'minecraft', label: 'Minecraft / Java' },
+  { key: 'infrastructure', label: 'Infrastructure' }
+];
+---
+
+<BaseLayout title="Projects & Plugins - adasjusk" description="Software suites, SCP:SL LabApi plugins, Bukkit-based and multi-loader Minecraft plugins, and server infrastructure by adasjusk.">
+  <section class="relative w-full overflow-hidden px-4 pb-8 pt-10 sm:px-8 sm:pb-10 sm:pt-16">
+    <DitherCanvas mode="lines" angle={0.55} gain={0.6} interactive={true} class="opacity-35 [mask-image:linear-gradient(to_bottom,#000_45%,transparent_100%)]" />
+    <div class="relative z-10 mx-auto flex w-full max-w-[1120px] flex-col justify-between gap-5 md:flex-row md:items-end md:gap-6">
+      <div data-clip-reveal>
+        <a href="/" class="mb-4 inline-flex items-center gap-1.5 font-mono-tech text-xs text-[var(--fg-muted)] hover:text-[var(--accent-text)] no-underline"><Icon name="ph:arrow-left" class="h-3.5 w-3.5" /><span>Back home</span></a>
+        <h1 class="display-heading text-3xl text-[var(--fg-strong)] sm:text-4xl">Projects & plugins</h1>
+        <p class="mt-2.5 max-w-[58ch] text-sm text-[var(--fg-muted)]">Verified open-source repositories, SCP:SL and Minecraft plugins, and server tooling indexed by the Rust backend.</p>
+      </div>
+
+      <div class="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" id="catalog-filters" role="tablist" aria-label="Filter projects">
+        {filters.map((f, i) => {
+          const cls = i === 0 ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'border-[var(--hair-strong)] bg-[var(--bg-1)] text-[var(--fg-muted)] hover:text-[var(--fg-strong)]';
+          return <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-filter={f.key} class={`catalog-tab shrink-0 rounded-[8px] border px-3 py-2 font-mono-tech text-xs transition-colors cursor-pointer sm:py-1.5 ${cls}`}>{f.label}</button>;
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="w-full px-4 py-10 sm:px-8 sm:py-14">
+    <div class="mx-auto grid w-full max-w-[1120px] grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2" id="catalog-grid">
+      {projects.map((project) => (
+        <a href={`/projects/${project.id}`} data-cat={project.data.category} transition:name={`project-card-${project.id}`} data-reveal class="catalog-card spotlight-card group flex flex-col justify-between p-5 text-inherit no-underline sm:p-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="glass-item rounded-[6px] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)]">{project.data.categoryLabel}</span>
+              <span class="font-mono-tech text-xs text-[var(--fg-faint)]">{project.data.status} / {project.data.year}</span>
+            </div>
+            <h2 class="mt-4 text-xl font-semibold tracking-tight text-[var(--fg-strong)] transition-colors group-hover:text-[var(--accent-text)] sm:text-2xl" transition:name={`project-title-${project.id}`}>{project.data.title}</h2>
+            <p class="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">{project.data.summary}</p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hair)] pt-4 sm:mt-6">
+            <div class="flex flex-wrap gap-1.5">
+              {project.data.stack.slice(0, 4).map((tech) => (
+                <span class="glass-item rounded-[5px] px-2 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">{tech}</span>
+              ))}
+            </div>
+            <span class="inline-flex items-center gap-1 font-mono-tech text-xs text-[var(--accent-text)]"><span>Details</span><Icon name="ph:arrow-right" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function setupCatalogFilters() {
+    const tabs = document.querySelectorAll<HTMLButtonElement>('#catalog-filters .catalog-tab');
+    const cards = document.querySelectorAll<HTMLElement>('#catalog-grid .catalog-card');
+    if (!tabs.length || !cards.length) return;
+
+    tabs.forEach((tab) => {
+      tab.onclick = () => {
+        const key = tab.dataset.filter || 'all';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.classList.toggle('border-[var(--accent)]', active);
+          t.classList.toggle('bg-[var(--accent)]', active);
+          t.classList.toggle('text-[var(--accent-fg)]', active);
+          t.classList.toggle('font-semibold', active);
+          t.classList.toggle('border-[var(--hair-strong)]', !active);
+          t.classList.toggle('bg-[var(--bg-1)]', !active);
+          t.classList.toggle('text-[var(--fg-muted)]', !active);
+        });
+        cards.forEach((card) => { card.classList.toggle('hidden', key !== 'all' && card.dataset.cat !== key); });
+      };
+    });
+  }
+  document.addEventListener('astro:page-load', setupCatalogFilters);
+</script>

@@ -1,0 +1,41 @@
+---
+import lines from '../data/ascii-portrait.json';
+
+interface Props { class?: string; }
+const { class: className = '' } = Astro.props;
+const lineHeight = 8.4;
+const width = 660;
+const height = Math.ceil(lines.length * lineHeight) + 12;
+---
+
+<div class:list={['ascii-portrait relative select-none', className]} aria-hidden="true">
+  <svg viewBox={`0 0 ${width} ${height}`} class="ascii-svg block h-full w-full font-mono-tech" preserveAspectRatio="xMidYMid meet">
+    <g class="ascii-lines">
+      {lines.map((line, i) => (
+        <text x="0" y={(i + 1) * lineHeight} font-size="7.6" textLength={width} lengthAdjust="spacing" xml:space="preserve" class="ascii-row fill-current" style={`--row-i: ${i};`}>{line}</text>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .ascii-portrait { color: var(--ascii-fg); }
+  .ascii-row {
+    font-weight: 500;
+    opacity: 0;
+    animation: ascii-scan 340ms ease forwards;
+    animation-delay: calc(var(--row-i) * 14ms);
+  }
+  :global(html[data-theme="light"]) .ascii-row {
+    font-weight: 700;
+    stroke: currentColor;
+    stroke-width: 0.22px;
+  }
+  @keyframes ascii-scan {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ascii-row { opacity: 1; animation: none; }
+  }
+</style>

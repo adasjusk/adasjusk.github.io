@@ -1,0 +1,15 @@
+---
+interface Props {
+  mode?: 'glow' | 'lines' | 'rain';
+  focus?: string;
+  hue?: string;
+  angle?: number;
+  gain?: number;
+  radius?: number;
+  interactive?: boolean;
+  class?: string;
+}
+const { mode = 'glow', focus = '0.78,0.12', hue, angle = 0.6, gain = 1, radius, interactive = false, class: className = '' } = Astro.props;
+---
+
+<canvas class:list={['dither-canvas', className]} data-dither data-mode={mode} data-focus={focus} data-hue={hue} data-angle={String(angle)} data-gain={String(gain)} data-radius={radius !== undefined ? String(radius) : undefined} data-interactive={interactive ? 'true' : undefined} aria-hidden="true"></canvas>

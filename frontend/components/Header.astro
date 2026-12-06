@@ -1,0 +1,44 @@
+---
+import { Icon } from 'astro-icon/components';
+import { SITE } from '../data/site';
+
+interface Props { currentPath: string; }
+const { currentPath } = Astro.props;
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/projects', label: 'Projects' }
+];
+function isActive(href: string) {
+  return href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-50 h-16 border-b border-[var(--hair)] glass-surface">
+  <div class="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
+    <a href="/" class="group flex shrink-0 items-center gap-2 text-sm font-medium tracking-tight text-[var(--fg)] no-underline" aria-label="adasjusk home">
+      <img src="/adasjusk.png" alt="adasjusk avatar" width="26" height="26" class="h-6.5 w-6.5 rounded-[7px] border border-[var(--accent)] object-cover transition-transform duration-200 group-hover:scale-105" />
+      <span class="hidden font-semibold tracking-tight min-[380px]:inline">{SITE.name}</span>
+    </a>
+    <nav aria-label="Primary" class="flex items-center gap-0.5 sm:gap-2">
+      {navLinks.map((item) => {
+        const active = isActive(item.href);
+        const cls = active ? 'bg-[var(--raised)] font-medium text-[var(--fg-strong)]' : 'text-[var(--fg-muted)] hover:bg-[var(--raised)] hover:text-[var(--fg)]';
+        return <a href={item.href} aria-current={active ? 'page' : undefined} class={`rounded-[8px] px-2.5 py-2 text-[13px] transition-colors duration-150 no-underline sm:px-3 sm:py-1.5 sm:text-sm ${cls}`}>{item.label}</a>;
+      })}
+    </nav>
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <button type="button" data-open-cmd class="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-[8px] border border-[var(--hair)] bg-[var(--bg-1)] text-xs text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--fg)] md:w-auto md:px-2.5 cursor-pointer" aria-label="Open command palette">
+        <Icon name="ph:magnifying-glass" class="h-4 w-4 md:h-3.5 md:w-3.5" />
+        <kbd class="hidden font-mono-tech text-[11px] text-[var(--fg-faint)] md:inline">Ctrl+K</kbd>
+      </button>
+      <button type="button" data-theme-toggle class="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--hair)] bg-[var(--bg-1)] text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--fg)] active:scale-95 cursor-pointer" aria-label="Toggle color theme">
+        <Icon name="ph:sun" class="theme-icon-sun hidden h-4 w-4" />
+        <Icon name="ph:moon" class="theme-icon-moon h-4 w-4" />
+      </button>
+    </div>
+  </div>
+</header>
+<style>
+  :global(html[data-theme="light"]) .theme-icon-sun { display: block; }
+  :global(html[data-theme="light"]) .theme-icon-moon { display: none; }
+</style>

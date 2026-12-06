@@ -1,0 +1,159 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DitherCanvas from '../components/DitherCanvas.astro';
+import AsciiPortrait from '../components/AsciiPortrait.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout>
+  <section class="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col items-center justify-center overflow-hidden px-4 py-10 sm:px-8 sm:py-16">
+    <DitherCanvas mode="glow" focus="0.72,0.34" radius={1.35} gain={0.9} interactive={true} class="opacity-40 [mask-image:linear-gradient(to_bottom,#000_0%,#000_72%,transparent_100%)]" />
+    <div class="relative z-10 mx-auto w-full max-w-[1120px]">
+      <div data-scroll-stage class="grid w-full grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-12">
+        <div class="md:col-span-7" data-clip-reveal>
+          <div class="flex items-center gap-3.5 sm:gap-4">
+            <img src="/adasjusk.png" alt="adasjusk avatar" width="64" height="64" class="h-12 w-12 shrink-0 rounded-full border-2 border-[var(--accent)] object-cover sm:h-16 sm:w-16" />
+            <div class="min-w-0">
+              <h1 class="display-heading break-words text-2xl text-[var(--fg-strong)] sm:text-4xl lg:text-5xl">{SITE.fullName} <span class="font-mono-tech text-sm font-normal text-[var(--fg-faint)] sm:text-lg lg:text-xl">({SITE.name})</span></h1>
+              <p class="mt-1 text-xs text-[var(--fg-muted)] sm:text-sm">{SITE.role}</p>
+            </div>
+          </div>
+
+          <p class="mt-5 max-w-[62ch] text-[0.95rem] leading-relaxed text-[var(--fg)] sm:mt-6 sm:text-base">I am a backend developer, server engineer, and embedded device engineer. I live in Lithuania and I'm running CachyOS Linux as my daily operating system. Most of my time goes into building lightweight, privacy-focused tools under OrangStudio, working on embedded devices, managing Linux game servers, and writing server-side plugins in C# and Java.</p>
+
+          <p class="mt-3.5 max-w-[62ch] text-[0.95rem] leading-relaxed text-[var(--fg-muted)] sm:mt-4 sm:text-base">Alongside backend systems, embedded device engineering, and server management, I am deepening my systems programming skills in Rust while maintaining open-source SCP:SL LabApi plugins, Bukkit-based and multi-loader Minecraft plugins, and the Linux server infrastructure that runs them.</p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <a href="/projects" class="btn-primary text-xs"><span>Projects</span><Icon name="ph:arrow-right" class="h-3.5 w-3.5 shrink-0" /></a>
+            <button type="button" data-copy={SITE.email} class="btn-secondary max-w-full text-xs font-mono-tech"><Icon name="ph:copy" class="h-3.5 w-3.5 shrink-0" /><span data-copy-label class="truncate">{SITE.email}</span></button>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            {SITE.socials.map((s) => (
+              <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name} class="glass-item inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-[var(--fg-muted)] hover:-translate-y-0.5 hover:text-[var(--accent-text)] no-underline sm:h-10 sm:w-10"><Icon name={s.icon} class="h-[19px] w-[19px]" /></a>
+            ))}
+          </div>
+        </div>
+
+        <div class="flex justify-center md:col-span-5" data-parallax="-36">
+          <AsciiPortrait class="w-full max-w-[240px] sm:max-w-[300px] md:max-w-[340px] lg:max-w-[390px]" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack" class="w-full px-4 py-12 sm:px-8 sm:py-16">
+    <div class="mx-auto w-full max-w-[1120px]">
+      <h2 class="section-heading text-2xl text-[var(--fg-strong)] sm:text-3xl" data-clip-reveal>Technical stack</h2>
+      <div class="mt-7 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4" data-stagger-group>
+        {SITE.stack.map((group) => (
+          <div class="spotlight-card p-5" data-stagger-item>
+            <h3 class="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent-text)]">{group.group}</h3>
+            <ul class="mt-3.5 space-y-2 text-sm text-[var(--fg)] list-none p-0 m-0">
+              {group.items.map((item) => (
+                <li class="flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="plugins-and-servers" class="w-full px-4 py-14 sm:px-8 sm:py-20">
+    <div class="mx-auto w-full max-w-[1120px]">
+      <div class="mb-8 flex flex-col gap-2 sm:mb-10" data-clip-reveal>
+        <h2 class="section-heading text-2xl text-[var(--fg-strong)] sm:text-3xl">SCP:SL & Minecraft Plugins</h2>
+        <p class="max-w-[62ch] text-sm text-[var(--fg-muted)]">Open-source server plugins written in C# for SCP:SL LabApi and Java for Bukkit-based and multi-loader Minecraft servers.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
+        <div class="spotlight-card p-5 sm:p-6" data-reveal>
+          <div class="flex items-center justify-between gap-3 border-b border-[var(--hair)] pb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-[var(--fg-strong)]">SCP:SL Plugins</h3>
+              <p class="font-mono-tech text-xs text-[var(--fg-faint)]">C# / LabApi</p>
+            </div>
+            <a href="https://wiki.oranges.lt/scp" target="_blank" rel="noopener noreferrer" class="shrink-0 font-mono-tech text-xs text-[var(--fg-muted)] hover:text-[var(--accent-text)] no-underline">SCP Wiki</a>
+          </div>
+          <ul class="mt-4 grid grid-cols-1 gap-2.5 list-none p-0 m-0" data-stagger-group>
+            {SITE.scpPlugins.map((plugin) => (
+              <li data-stagger-item>
+                <a href={plugin.url} target="_blank" rel="noopener noreferrer" class="glass-item group flex items-start justify-between gap-3 rounded-[10px] px-3.5 py-3 no-underline">
+                  <div class="min-w-0">
+                    <span class="font-mono-tech text-sm font-medium text-[var(--fg-strong)] transition-colors group-hover:text-[var(--accent-text)]">{plugin.name}</span>
+                    <p class="mt-0.5 text-xs leading-relaxed text-[var(--fg-muted)]">{plugin.desc}</p>
+                  </div>
+                  <Icon name="ph:arrow-up-right" class="mt-0.5 h-4 w-4 shrink-0 text-[var(--fg-faint)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-text)]" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="spotlight-card p-5 sm:p-6" data-reveal>
+          <div class="flex items-center justify-between gap-3 border-b border-[var(--hair)] pb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-[var(--fg-strong)]">Minecraft Plugins</h3>
+              <p class="font-mono-tech text-xs text-[var(--fg-faint)]">Java / Bukkit & Multi-Loader</p>
+            </div>
+            <a href="https://wiki.oranges.lt/minecraft" target="_blank" rel="noopener noreferrer" class="shrink-0 font-mono-tech text-xs text-[var(--fg-muted)] hover:text-[var(--accent-text)] no-underline">MC Wiki</a>
+          </div>
+          <ul class="mt-4 grid grid-cols-1 gap-2.5 list-none p-0 m-0" data-stagger-group>
+            {SITE.mcPlugins.map((plugin) => (
+              <li data-stagger-item>
+                <a href={plugin.url} target="_blank" rel="noopener noreferrer" class="glass-item group flex items-start justify-between gap-3 rounded-[10px] px-3.5 py-3 no-underline">
+                  <div class="min-w-0">
+                    <span class="font-mono-tech text-sm font-medium text-[var(--fg-strong)] transition-colors group-hover:text-[var(--accent-text)]">{plugin.name}</span>
+                    <p class="mt-0.5 text-xs leading-relaxed text-[var(--fg-muted)]">{plugin.desc}</p>
+                  </div>
+                  <Icon name="ph:arrow-up-right" class="mt-0.5 h-4 w-4 shrink-0 text-[var(--fg-faint)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-text)]" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative w-full overflow-hidden px-4 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16">
+    <DitherCanvas mode="lines" angle={-0.55} gain={0.55} class="opacity-30 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_20%,#000_82%,transparent_100%)]" />
+    <div class="relative z-10 mx-auto flex w-full max-w-[1120px] flex-col gap-5 sm:gap-6">
+      <div data-clip-reveal>
+        <h2 class="section-heading text-2xl text-[var(--fg-strong)] sm:text-3xl">Hosted Servers</h2>
+        <p class="mt-1.5 text-sm text-[var(--fg-muted)]">Community servers operated under OrangStudio with live uptime monitoring.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2" data-stagger-group>
+        {SITE.servers.map((server) => (
+          <div class="spotlight-card flex flex-col justify-between p-5 sm:p-6" data-stagger-item>
+            <div>
+              <h3 class="text-base font-semibold text-[var(--fg-strong)]">
+                {server.url ? <a href={server.url} target="_blank" rel="noopener noreferrer" class="text-inherit transition-colors hover:text-[var(--accent-text)] no-underline">{server.name}</a> : server.name}
+              </h3>
+              <p class="mt-0.5 font-mono-tech text-[11px] text-[var(--fg-faint)]">{server.platform}</p>
+              <p class="mt-3 text-xs leading-relaxed text-[var(--fg-muted)]">{server.summary}</p>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--hair)] pt-3.5">
+              <button type="button" data-copy={server.address} class="glass-item inline-flex min-h-[40px] max-w-full items-center gap-1.5 rounded-[6px] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--fg)] cursor-pointer sm:min-h-[36px]">
+                <Icon name="ph:copy" class="h-3.5 w-3.5 shrink-0" />
+                <span data-copy-label class="truncate">{server.address}</span>
+              </button>
+              <div class="flex items-center gap-3 font-mono-tech text-xs">
+                {server.url && <a href={server.url} target="_blank" rel="noopener noreferrer" class="py-1.5 text-[var(--fg-muted)] hover:text-[var(--accent-text)] no-underline">Site</a>}
+                <a href={server.wikiUrl} target="_blank" rel="noopener noreferrer" class="py-1.5 text-[var(--fg-muted)] hover:text-[var(--accent-text)] no-underline">Wiki</a>
+                <a href={server.statusUrl} target="_blank" rel="noopener noreferrer" class="py-1.5 text-[var(--fg-muted)] hover:text-[var(--accent-text)] no-underline">Status</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

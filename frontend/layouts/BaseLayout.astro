@@ -1,0 +1,55 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import { SITE } from '../data/site';
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; }
+const { title = `${SITE.name} portfolio`, description = SITE.description } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, SITE.url);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/adasjusk.png" type="image/png" />
+    <link rel="canonical" href={canonicalURL.href} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#0e0e12" />
+    <meta property="og:site_name" content={`${SITE.name} portfolio`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta property="og:image" content={`${SITE.url}/adasjusk.png`} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <ClientRouter />
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('portfolio-theme');
+          document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+    <Header currentPath={Astro.url.pathname} />
+    <main id="main-content" class="relative w-full"><slot /></main>
+    <Footer />
+    <CommandPalette />
+    <script>import '../scripts/effects.js';</script>
+  </body>
+</html>
